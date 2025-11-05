@@ -1,0 +1,891 @@
+\documentclass{article}%
+\usepackage{amsmath}%
+\usepackage{amsfonts}%
+\usepackage{amssymb}%
+\usepackage{graphicx}
+\usepackage{hyperref}
+\usepackage{xcolor}
+\usepackage{mathtools}
+\usepackage{arydshln}
+\usepackage{booktabs}
+\usepackage{float}
+
+%new commands %%%%%%%%%%%%%
+\newcommand{\nikhilc}[1]{\textcolor{red}{#1}}
+\newcommand{\answer}[1]{\textcolor{blue}{#1}}
+
+%-------------------------------------------
+\newtheorem{theorem}{Theorem}
+\newtheorem{acknowledgement}[theorem]{Acknowledgement}
+\newtheorem{algorithm}[theorem]{Algorithm}
+\newtheorem{axiom}[theorem]{Axiom}
+\newtheorem{case}[theorem]{Case}
+\newtheorem{claim}[theorem]{Claim}
+\newtheorem{conclusion}[theorem]{Conclusion}
+\newtheorem{condition}[theorem]{Condition}
+\newtheorem{conjecture}[theorem]{Conjecture}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{criterion}[theorem]{Criterion}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\newtheorem{exercise}[theorem]{Exercise}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{notation}[theorem]{Notation}
+\newtheorem{problem}[theorem]{Problem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{remark}[theorem]{Remark}
+\newtheorem{solution}[theorem]{Solution}
+\newtheorem{summary}[theorem]{Summary}
+\newenvironment{proof}[1][Proof]{\textbf{#1.} }{\ \rule{0.5em}{0.5em}}
+\setlength{\textwidth}{7.0in}
+\setlength{\oddsidemargin}{-0.35in}
+\setlength{\topmargin}{-0.5in}
+\setlength{\textheight}{9.0in}
+\setlength{\parindent}{0.3in}
+
+\newcommand{\hinthide}[1]{}
+
+\begin{document}
+
+\begin{flushleft}
+\textbf{Instructor: Nikhil Muralidhar \\
+\today}
+\end{flushleft}
+
+\begin{center}
+\textbf{\Large CS 556-C: Mathematical Foundations of Machine Learning \\
+Homework 2: Linear Algebra, Dimensionality Reduction, Probability \& Differential Calculus (100 points)} \\
+\vspace{2ex}
+Note: All solutions methods must be fully explained. If a problem requires you to submit your code, please ensure that your code (in the form of a jupyter notebook) is developed in a python3 environment and appropriately commented.
+\end{center}
+
+\section*{Eigenvalues \& Eigenvectors, PCA \& SVD (25 points)}
+
+\begin{enumerate}
+    \setcounter{enumi}{0}
+    \item (5 points) Diagonalize the matrix 
+    $\begin{bmatrix}
+        1 \ \ \ & 2\\
+        4 \ \ \ & 3
+    \end{bmatrix}$
+    Please arrange the eigenvalues in descending order while constructing the diagonal matrix.
+    To diagonalize the matrix \( A = \begin{bmatrix} 1 & 2 \\ 4 & 3 \end{bmatrix} \), we need to find the eigenvalues and eigenvectors of \( A \).
+    Compute the Eigenvalues:
+   The characteristic polynomial of \( A \) is given by:
+   \[
+   \det(A - \lambda I) = 0
+   \]
+   where \( I \) is the identity matrix. So we calculate:
+   \[
+   \det \begin{bmatrix} 1 - \lambda & 2 \\ 4 & 3 - \lambda \end{bmatrix} = (1 - \lambda)(3 - \lambda) - (2)(4)
+   \]
+   Expanding this gives:
+   \[
+   \lambda^2 - 4\lambda - 5 = 0
+   \]
+   Solving for \( \lambda \), we get the roots:
+   \[
+   \lambda_1 = 5, \quad \lambda_2 = -1
+   \]
+    Construct the Diagonal Matrix \( D \):
+   Since we want the eigenvalues in descending order, we construct \( D \) as:
+  
+   $D = \begin{bmatrix} 5 & 0 \\ 0 & -1 \end{bmatrix}$
+   Find the Eigenvectors:
+   \[
+A - 5I = \begin{bmatrix} 1 - 5 & 2 \\ 4 & 3 - 5 \end{bmatrix} = \begin{bmatrix} -4 & 2 \\ 4 & -2 \end{bmatrix}.
+\]
+    Row reduce \( A - 5I \) to row echelon form:
+    \[
+    \begin{bmatrix} -4 & 2 \\ 4 & -2 \end{bmatrix} \to \begin{bmatrix} 1 & -\frac{1}{2} \\ 0 & 0 \end{bmatrix}.
+    \]
+    From the first row:
+    \[
+    x_1 - \frac{1}{2}x_2 = 0 \quad \Rightarrow \quad x_1 = \frac{1}{2}x_2.
+    \]
+    Let \(x_2 = 2\), so:
+    \[
+    x_1 = 1.
+    \]
+    The eigenvector is:
+    \[
+    v_1 = \begin{bmatrix} 1 \\ 2 \end{bmatrix}.
+    \]
+   For \( \lambda_2 = -1 \):
+   \[
+    A + I = \begin{bmatrix} 1 + 1 & 2 \\ 4 & 3 + 1 \end{bmatrix} = \begin{bmatrix} 2 & 2 \\ 4 & 4 \end{bmatrix}.
+    \]
+    Row reduce \( A + I \) to row echelon form:
+    \[
+    \begin{bmatrix} 2 & 2 \\ 4 & 4 \end{bmatrix} \to \begin{bmatrix} 1 & 1 \\ 0 & 0 \end{bmatrix}.
+    \]
+    From the first row:
+    \[
+    x_1 + x_2 = 0 \quad \Rightarrow \quad x_1 = -x_2.
+    \]
+    Let \(x_2 = 1\), so:
+    \[
+    x_1 = -1.
+    \]
+    The eigenvector is:
+    \[
+    v_2 = \begin{bmatrix} -1 \\ 1 \end{bmatrix}.
+    \]
+   Construct the Matrix \( P \):
+   The matrix \( P \), whose columns are the eigenvectors \( v_1 \) and \( v_2 \), is:
+   \[
+   P = \begin{bmatrix} 1 & -1 \\ 2 & 1 \end{bmatrix}
+   \]
+   Result:
+   We have diagonalized \( A \) as:
+   \[
+   A = PDP^{-1}
+   \]
+   where:
+   \[
+   D = \begin{bmatrix} 5 & 0 \\ 0 & -1 \end{bmatrix} \quad \text{and} \quad P = \begin{bmatrix} 1 & -1 \\ 2 & 1 \end{bmatrix}
+   \]
+
+    
+    \item (5 points) Calculate the Singular Value Decomposition of matrix
+    $A = \begin{bmatrix}
+        2 & 3\\
+        3 & 2
+    \end{bmatrix}$.
+    Demonstrate each step in the computation and order the singular values in descending order in the $\Sigma$ matrix.
+    
+    To compute the Singular Value Decomposition (SVD) of the matrix \( A = \begin{bmatrix} 2 & 3 \\ 3 & 2 \end{bmatrix} \), we need to find matrices \( U \), \( \Sigma \), and \( V \) such that:
+    \[
+        A = U \Sigma V^T
+    \]
+    where \( U \) and \( V \) are orthogonal matrices, and \( \Sigma \) is a diagonal matrix containing the singular values of \( A \) in descending order.
+    Step 1: Compute \( A^T A \)
+    The singular values of \( A \) are the square roots of the eigenvalues of \( A^T A \).
+    
+    1. Compute \( A^T \):
+       \[
+       A^T = \begin{bmatrix} 2 & 3 \\ 3 & 2 \end{bmatrix}
+       \]
+    2. Compute \( A^T A \):
+       \[
+       A^T A = \begin{bmatrix} 2 & 3 \\ 3 & 2 \end{bmatrix} \begin{bmatrix} 2 & 3 \\ 3 & 2 \end{bmatrix} = \begin{bmatrix} 13 & 12 \\ 12 & 13 \end{bmatrix}
+       \] 
+   Find the Eigenvalues of \( A^T A \)
+    To find the singular values, we need the eigenvalues of \( A^T A \).
+    
+    1. The characteristic polynomial of \( A^T A \) is:
+       \[
+       \det(A^T A - \lambda I) = 0
+       \]
+       So,
+       \[
+       \det \begin{bmatrix} 13 - \lambda & 12 \\ 12 & 13 - \lambda \end{bmatrix} = (13 - \lambda)^2 - (12)^2 = \lambda^2 - 26\lambda + 25 = 0
+       \]
+    2. Solving for \( \lambda \), we get:
+       \[
+       \lambda_1 = 25, \quad \lambda_2 = 1
+       \]
+    3. The singular values of \( A \) are the square roots of these eigenvalues, so:
+       \[
+       \sigma_1 = 5, \quad \sigma_2 = 1
+       \]
+    Construct the \( \Sigma \) Matrix:
+    
+    The matrix \( \Sigma \) is the diagonal matrix containing the singular values in descending order:
+    \[
+    \Sigma = \begin{bmatrix} 5 & 0 \\ 0 & 1 \end{bmatrix}
+    \]
+    Find the Matrix \( V \):
+    
+    The columns of \( V \) are the eigenvectors of \( A^T A \) corresponding to the eigenvalues \( \lambda_1 = 25 \) and \( \lambda_2 = 1 \).
+    
+    For \( \lambda_1 = 25 \):
+       \[
+       (A^T A - 25I)v = 0 \Rightarrow \begin{bmatrix} -12 & 12 \\ 12 & -12 \end{bmatrix} \begin{bmatrix} v_1 \\ v_2 \end{bmatrix} = 0
+       \]
+       Solving, we find that an eigenvector corresponding to \( \lambda_1 = 25 \) is:
+       \[
+       v_1 = \frac{1}{\sqrt{2}} \begin{bmatrix} 1 \\ 1 \end{bmatrix}
+       \]
+    For \( \lambda_2 = 1 \):
+       \[
+       (A^T A - I)v = 0 \Rightarrow \begin{bmatrix} 12 & 12 \\ 12 & 12 \end{bmatrix} \begin{bmatrix} v_1 \\ v_2 \end{bmatrix} = 0
+       \]
+       Solving, we find that an eigenvector corresponding to \( \lambda_2 = 1 \) is:
+       \[
+       v_2 = \frac{1}{\sqrt{2}} \begin{bmatrix} 1 \\ -1 \end{bmatrix}
+       \]
+    
+    Thus,
+    \[
+    V = \begin{bmatrix} \frac{1}{\sqrt{2}} & \frac{1}{\sqrt{2}} \\ \frac{1}{\sqrt{2}} & -\frac{1}{\sqrt{2}} \end{bmatrix}
+    \]
+    
+   Find the Matrix \( U \)
+    
+    The columns of \( U \) are the eigenvectors of \( AA^T \), which can be computed similarly, or equivalently, we can compute:
+    \[
+    u_i = \frac{1}{\sigma_i} A v_i
+    \]
+    for each \( \sigma_i \) and corresponding \( v_i \).
+    
+    1. For \( \sigma_1 = 5 \) and \( v_1 = \frac{1}{\sqrt{2}} \begin{bmatrix} 1 \\ 1 \end{bmatrix} \):
+       \[
+       u_1 = \frac{1}{5} A v_1 = \frac{1}{5} \begin{bmatrix} 2 & 3 \\ 3 & 2 \end{bmatrix} \frac{1}{\sqrt{2}} \begin{bmatrix} 1 \\ 1 \end{bmatrix} = \frac{1}{\sqrt{2}} \begin{bmatrix} 1 \\ 1 \end{bmatrix}
+       \]
+    2. For \( \sigma_2 = 1 \) and \( v_2 = \frac{1}{\sqrt{2}} \begin{bmatrix} 1 \\ -1 \end{bmatrix} \):
+       \[
+       u_2 = \frac{1}{1} A v_2 = \begin{bmatrix} 2 & 3 \\ 3 & 2 \end{bmatrix} \frac{1}{\sqrt{2}} \begin{bmatrix} 1 \\ -1 \end{bmatrix} = \frac{1}{\sqrt{2}} \begin{bmatrix} 1 \\ -1 \end{bmatrix}
+       \] 
+    Thus,
+    \[
+    U = \begin{bmatrix} \frac{1}{\sqrt{2}} & \frac{1}{\sqrt{2}} \\ \frac{1}{\sqrt{2}} & -\frac{1}{\sqrt{2}} \end{bmatrix}
+    \]
+    The Singular Value Decomposition of \( A \) is:
+    \[
+    A = U \Sigma V^T
+    \]
+    where
+    \[
+    U = \begin{bmatrix} \frac{1}{\sqrt{2}} & \frac{1}{\sqrt{2}} \\ \frac{1}{\sqrt{2}} & -\frac{1}{\sqrt{2}} \end{bmatrix}, \quad \Sigma = \begin{bmatrix} 5 & 0 \\ 0 & 1 \end{bmatrix}, \quad V = \begin{bmatrix} \frac{1}{\sqrt{2}} & \frac{1}{\sqrt{2}} \\ \frac{1}{\sqrt{2}} & -\frac{1}{\sqrt{2}} \end{bmatrix}
+    \]
+
+    
+    \item (8 points) Recommendation System (SVD)
+    
+    \begin{table}[!ht]
+        \centering
+        \begin{tabular}{|c|c|c|c|c|c|}
+             \toprule
+              & Rambo & Top-Gun & Harry Potter& Amelie & Casablanca \\\hline
+             User 1&5.0&4.5&-&-&1.0\\\hline
+             User 2&-&-&2.5&5.0&5.0\\\hline
+             User 3&4.0&4.5&-&-&-\\\hline
+             User 4&-&1.5&4.5&-&-\\\hline
+             User 5&1.0&-&-&4.0&5.0\\\hline
+             User 6&-&-&4.5&-&-\\ \hline
+        \end{tabular}
+        \caption{Rating Matrix}
+        \label{tab:rating matrix}
+    \end{table}
+    
+    Table~\ref{tab:rating matrix} showcases user preferences of various movies. The rating scale is from 1 - 5 where 1 indicates a strong dislike of the movie while 5 indicates that the user has a strong liking for the movie. Some ratings have been masked (`-' symbol) and it is your task to re-create these ratings from the `U',`V',`S' matrices provided (as numpy arrays stored on disk to be read and processed via. a python script).
+    
+    Reconstructed Rating Matrix:
+    \[
+    \begin{bmatrix}
+    5.00000001 & 4.5        & 0.99999997 & 1.49999999 & 0.99999999 \\
+    0.99999998 & 1.00000004 & 2.5        & 4.99999999 & 4.99999997 \\
+    4.00000001 & 4.5        & 0.99999997 & 0.99999999 & 0.99999999 \\
+    2.5        & 1.50000002 & 4.49999998 & 1.         & 0.99999998 \\
+    0.99999998 & 1.00000003 & 1.         & 4.         & 4.99999998 \\
+    0.99999999 & 1.00000002 & 4.49999999 & 1.5        & 2.49999998
+    \end{bmatrix}
+    \]
+
+    
+    \begin{enumerate}
+        \item (1 point) What is U1's `estimated' rating of the movie \emph{Amelie}?
+        
+        U1's estimated rating for 'Amelie': 1.50
+        
+        \item (2 point) What is the \emph{strength} of concept 1 in the SVD decomposition?
+        
+        Strength of Concept 1: 13.27
+        
+        \item (1 point) What is the average rating for movie Harry Potter across all users in the system (i.e., if actual ratings exist, use them if not use estimated ratings)?
+
+        Average rating for 'Harry Potter': 2.42
+        
+        \item (1 point) What is the movie with the overall highest rating (i.e., if actual ratings exist, use them if not use estimated ratings)?
+
+        Highest rated movie: Casablanca
+        
+        Rating of the highest rated movie (Casablanca): 2.58
+        
+        \item (3 points) Please include your code, as a python3 jupyter notebook file named: 
+        
+        `$<$lastname$>$\_$<$firstname$>$\_svd.ipynb'. All visualizations and answers should be printed in the notebook (in addition to including only the answers in the assignment for this question).
+    \end{enumerate}
+    
+    \item (7 points) Calculate the principle component analysis of the \href{https://scikit-learn.org/stable/auto_examples/datasets/plot_iris_dataset.html}{Iris} dataset using the \href{https://scikit-learn.org/stable/modules/generated/sklearn.decomposition.PCA.html}{built-in method from Scikit-learn} and showcase the following.
+    \begin{enumerate}
+        \item (1 point) Include a 2D scatter plot (i.e., PCA with 2 components) where each point is colored by the class (i.e., category) to which it belongs. 
+       \begin{figure}[H]
+            \centering
+            \includegraphics[width=\textwidth]{2D_plot_4a}
+            \caption{2D PCA Scatter Plot colored by class.}
+            \label{fig:PCA_scatter_plot}
+        \end{figure}
+
+        
+        \item (1 point) What is the total percentage of variance captured by the first 2 components of PCA?
+        
+        Total percentage of variance captured by the first 2 components is 97.77\%
+        
+        \item (1 point) What is the \emph{strength} of each of the two principal components?
+        
+        Strength of Principal Component 1: 92.46%
+        and Strength of Principal Component 2: 5.31%
+        
+        \item (1 point) What is the magnitude of each of the two principal components?
+
+        Magnitude of Principal Component 1: 25.10 and 
+Magnitude of Principal Component 2: 6.01 
+        \item (3 points) Please include your code, as a python3 jupyter notebook file named:
+        `$<$lastname$>$\_$<$firstname$>$\_pca.ipynb'. All visualizations and answers should be printed in the notebook (in addition to including only the answers in the assignment for this question)
+    \end{enumerate}
+\end{enumerate}
+
+\section*{Probability (50 points)}
+\begin{enumerate}
+    \setcounter{enumi}{4}
+    \item (10 points) Jane picks apples. The weight of the apples picked by Jane are normally distributed with a mean of 180g and a standard deviation of 60g. Jane does not like apples that weigh less than or equal to 100g. 
+    \begin{enumerate}
+        \item (5 points) What is the percentage of apples that Jane picks and does not like? \textbf{Hint:} Employ Z-scores and the z-table to calculate the required percentage.
+        Jane does not like apples that weigh \( \leq 100 \) g. We can use the Z-score formula to find the probability that an apple weighs less than or equal to 100 g:
+        \[
+        Z = \frac{X - \mu}{\sigma}
+        \]
+        For \( X = 100 \):
+        \[
+        Z = \frac{100 - 180}{60} = \frac{-80}{60} = -1.33
+        \]
+        Using a Z-table, we find the probability that \( Z \leq -1.33 \), which corresponds to \( 0.0918 \) or \( 9.18\% \).        
+        Therefore, the percentage of apples that Jane does not like is approximately \( 9.18\% \)
+        
+        \item (5 points) Let $q_3$ represent the minimum weight for the upper quartile (i.e., top 25\%) of weight of apples  liked by Jane. Out of all the apples liked by Jane, what is the probability that the weight of a randomly selected apple is greater than or equal to $q_3$. \textbf{Hint:} Consider the probability that Jane \emph{likes} an apple AND that the weight of the apple lies in the \emph{upper quartile} (i.e., weight $\geq q_3$)
+        
+        \textbf{Solution}
+        To find \( q_3 \), we want to determine the weight that corresponds to the 75th percentile, as this will represent the minimum weight of apples in the top 25%.        
+        We first find the Z-score for the 75th percentile, which is approximately \( Z = 0.674 \).
+        Using the Z-score formula:
+        \[
+        q_3 = \mu + Z \sigma = 180 + 0.674 \cdot 60 = 180 + 40.44 = 220.44 \text{ g}
+        \]
+        Therefore, \( q_3 \approx 220.44 \) g represents the minimum weight for the upper quartile.
+        Next, we calculate the probability that Jane likes an apple (i.e., weight \( > 100 \) g) and that the weight is in the top 25\% (i.e., weight \( \geq 220.44 \) g).
+        Probability that an apple weighs \( > 100 \) g is \( 1 - 0.0918 = 0.9082 \).
+        The probability that an apple weighs \( \geq 220.44 \) g given that it is liked by Jane can be calculated as:
+        \[
+        \frac{\text{Probability that weight} \geq 220.44}{\text{Probability that weight} > 100} = \frac{0.25}{0.9082} \approx 0.2753
+        \]
+        Therefore, the probability that a randomly selected liked apple weighs greater than or equal to \( q_3 \) is approximately \( 27.53\% \).
+    \end{enumerate}
+
+    \item (10 points) A bag contains five types of balls colored red, blue, green, yellow, orange. There are 9 each of red, blue, green and yellow balls and there are 3 orange balls. We draw a ball from the bag, if the ball drawn is colored green or yellow we get \$0 payoff. If it is blue the we get a \$200 payoff. If the ball drawn is red, we get a \$300 payoff and \$500 if it is orange.
+    \begin{enumerate}
+        \item (5 points) What is our expected payoff of this experiment? \textbf{Hint:} Calculate expected value.
+        
+        \textbf{Solution}The expected value \( E[X] \) is calculated as follows:
+    \[
+    E[X] = \sum_{i} p_i \cdot x_i
+    \]
+    where \( p_i \) is the probability of each event and \( x_i \) is the payoff for each event.
+    
+    \[E[X] = \left(\frac{9}{39} \cdot 0\right) + \left(\frac{9}{39} \cdot 200\right) + \left(\frac{9}{39} \cdot 300\right) + \left(\frac{3}{39} \cdot 500\right)
+    \]
+    \[E[X] = 0 + 46.15 + 69.23 + 38.46 = 153.84
+    \]
+    Therefore, the expected payoff is approximately \$153.84.
+    \item (5 points) What is the standard deviation and variance? \textbf{Hint:} $\sigma^2(X) = E[X^2] - (E[X])^2$
+    
+    \textbf{Solution}The variance \( \sigma^2(X) \) is calculated using the formula:
+    \[
+    \sigma^2(X) = E[X^2] - (E[X])^2
+    \]
+    First, we calculate \( E[X^2] \):
+    \[
+    E[X^2] = \sum_{i} p_i \cdot x_i^2
+    \]
+    \[E[X^2] = \left(\frac{9}{39} \cdot 0^2\right) + \left(\frac{9}{39} \cdot 200^2\right) + \left(\frac{9}{39} \cdot 300^2\right) + \left(\frac{3}{39} \cdot 500^2\right)
+    \]
+    \[E[X^2] = 0 + \left(\frac{9}{39} \cdot 40000\right) + \left(\frac{9}{39} \cdot 90000\right) + \left(\frac{3}{39} \cdot 250000\right)
+    \]
+    \[E[X^2] = 0 + 9230.77 + 20769.23 + 19230.77 = 49230.77
+    \]
+    Now, we calculate the variance:
+    \[
+    \sigma^2(X) = E[X^2] - (E[X])^2
+    \]
+    \[
+    \sigma^2(X) = 49230.77 - (153.84)^2
+    \]
+    \[
+    \sigma^2(X) = 49230.77 - 23667.14 = 25563.63
+    \]
+    The standard deviation \( \sigma(X) \) is the square root of the variance:
+    \[
+    \sigma(X) = \sqrt{25563.63} \approx 159.91
+    \]
+    Therefore, the variance is approximately \( 25563.63 \) and the standard deviation is approximately \( 159.91 \).
+    
+    \end{enumerate}
+    \item (10 points) Harry is 24 years old and plans to get his driver's license. The written knowledge test Harry has to give before the driving test is multiple choice where every question has \emph{y} options. There are no negative marks for wrong answers and hence Harry chooses to guess an answer if he doesn't know the correct answer to the question. Let $x$ be the probability that he knows the answer. The probability where Harry guesses at the answer and it will be correct is $\frac{1}{y}$. What is the probability that Harry knows the correct answer to a problem given that he has answered that problem correctly.
+    (Assume that Harry does not leave any questions on the test unanswered. Also assume that for any question to which harry knows the answer, his answers will always be correct.) \textbf{Hint:} Employ Bayes rule.
+
+    \textbf{Solution}
+    \( P(K) = x \): Probability that Harry knows the answer.
+    
+    \( P(G) = 1 - x \): Probability that Harry guesses the answer.
+    
+    \( P(C|K) = 1 \): Probability that Harry answers correctly if he knows the answer.
+    
+    \( P(C|G) = \frac{1}{y} \): Probability that Harry answers correctly if he guesses.
+    
+    We need to find the probability that Harry knows the answer given that he answered correctly, \( P(K|C) \).
+    By Bayes' theorem:
+    \[
+    P(K|C) = \frac{P(C|K) \cdot P(K)}{P(C)}
+    \]
+    where \( P(C) \) is the total probability that Harry answers correctly, which can be calculated as:
+    \[
+    P(C) = P(C|K) \cdot P(K) + P(C|G) \cdot P(G)
+    \]
+    Substituting the values:
+    \[
+    P(C) = (1) \cdot x + \left(\frac{1}{y}\right) \cdot (1 - x) = x + \frac{1 - x}{y}
+    \]
+    Therefore:
+    \[
+    P(K|C) = \frac{1 \cdot x}{x + \frac{1 - x}{y}} = \frac{x}{x + \frac{1 - x}{y}}
+    \]
+       
+    \item (10 points) It is estimated that 40\% of emails are spam emails. Some software has been applied to filter these spam emails before they reach your inbox. A certain brand of software claims that it can detect 98\% of spam emails, and the probability for a false positive (a non-spam email detected as spam) is 5\%. Now if an email is detected as spam, then what is the probability that it is in fact a non-spam email?
+       
+        Let:
+        \( P(S) = 0.4 \): Probability that an email is spam.
+        
+        \( P(\text{NS}) = 0.6 \): Probability that an email is non-spam.
+        
+        \( P(D|S) = 0.98 \): Probability that a spam email is detected as spam.
+        
+        \( P(D|\text{NS}) = 0.05 \): Probability that a non-spam email is detected as spam (false positive).
+        
+    We need to find the probability that an email is non-spam given it is detected as spam, \( P(\text{NS}|D) \).
+    By Bayes' theorem:
+    \[
+    P(\text{NS}|D) = \frac{P(D|\text{NS}) \cdot P(\text{NS})}{P(D)}
+    \]
+    where \( P(D) \) is the total probability that an email is detected as spam, calculated as:
+    \[
+    P(D) = P(D|S) \cdot P(S) + P(D|\text{NS}) \cdot P(\text{NS})
+    \]
+    Substituting the values:
+    \[
+    P(D) = (0.98) \cdot 0.4 + (0.05) \cdot 0.6 = 0.392 + 0.03 = 0.422
+    \]
+    Therefore:
+    \[
+    P(\text{NS}|D) = \frac{0.05 \cdot 0.6}{0.422} = \frac{0.03}{0.422} \approx 0.0711
+    \]
+ 
+    \item (10 points) A  certain  disease  affects  about 1 out  of 10,000  people.  There  is  a  test  to  check whether the person has the disease. The test is quite accurate. In particular, we know that
+
+    \begin{itemize}
+        \item The probability that the test result is positive  (suggesting the person has the disease), given that the person does not have the disease, is only 2 percent; 
+        \item The probability that the test result is negative (suggesting the person does not have the disease), given that the person has the disease, is only 1 percent. 
+    \end{itemize}
+
+    A random person gets tested for the disease and the result is positive. What is the probability that the person has the disease?
+
+    \begin{itemize}
+    \item The probability that the test result is positive (suggesting the person has the disease), given that the person does not have the disease, is only 2 percent, i.e., $P(\text{Positive} | \text{No Disease}) = 0.02$.
+    \item The probability that the test result is negative (suggesting the person does not have the disease), given that the person has the disease, is only 1 percent, i.e., $P(\text{Negative} | \text{Disease}) = 0.01$.
+\end{itemize}
+
+A random person gets tested for the disease, and the result is positive. What is the probability that the person actually has the disease?
+    
+    \textbf{Solution:}
+    Let:$D$ = person has the disease
+        
+        $\neg D$ = person does not have the disease
+        
+        $T^+$ = test is positive
+        
+        $T^-$ = test is negative 
+        
+    We are given:
+    \begin{align*}
+        P(D) &= \frac{1}{10,000} = 0.0001, \\
+        P(\neg D) &= 1 - P(D) = 0.9999, \\
+        P(T^+ | \neg D) &= 0.02, \\
+        P(T^- | D) &= 0.01.
+    \end{align*}
+    
+    We want to find $P(D | T^+)$, the probability that a person has the disease given that the test is positive. We can use Bayes' Theorem:
+    \[
+    P(D | T^+) = \frac{P(T^+ | D) P(D)}{P(T^+)}.
+    \]
+    
+    First, we calculate $P(T^+ | D)$:
+    \[
+    P(T^+ | D) = 1 - P(T^- | D) = 1 - 0.01 = 0.99.
+    \]
+    
+    Next, we find $P(T^+)$, the total probability of getting a positive test result:
+    \[
+    P(T^+) = P(T^+ | D) P(D) + P(T^+ | \neg D) P(\neg D).
+    \]
+    Substituting the known values:
+    \begin{align*}
+    P(T^+) &= (0.99)(0.0001) + (0.02)(0.9999) \\
+           &= 0.000099 + 0.019998 \\
+           &= 0.020097.
+    \end{align*}
+    
+    Now, we can find $P(D | T^+)$:
+    \begin{align*}
+    P(D | T^+) &= \frac{(0.99)(0.0001)}{0.020097} \\
+               &= \frac{0.000099}{0.020097} \\
+               &\approx 0.0049.
+    \end{align*}
+    
+    Thus, the probability that the person has the disease given that the test result is positive is approximately 0.49\%.
+    
+\end{enumerate}
+
+\section*{Differential Calculus (25 points)}
+\begin{enumerate}
+    \setcounter{enumi}{9}
+    \item (6 points) \textbf{Limit Definition} of a function $F(x)$, is given as follows.
+    \begin{equation*}
+        F(x) = \lim\limits_{h\xrightarrow[]{} 0}\frac{F(x+h) - F(x)}{h}
+    \end{equation*}
+    \begin{enumerate}
+    \item (3 points) Given a function $F(x) = \frac{f(x)}{g(x)}$ where $f(x)$ and $g(x)$ are also functions of $x$, the quotient rule of derivative of $F(x)$ (denoted $F'(x)$) is given as follows.     Use the limit definition of a function to derive the quotient rule of the derivative of function $F(x)$.\vspace{2ex}    
+   \begin{equation*}
+        F'(x) = \frac{g(x)f'(x) - f(x)g'(x)}{[g(x)]^2}
+    \end{equation*}
+    \[
+    F(x) = \frac{f(x)}{g(x)}
+    \]
+    \textbf{Solution}
+    \textbf{Solution:}
+
+We want to find \( F'(x) \) using the limit definition of a derivative:
+\[
+F'(x) = \lim_{h \to 0} \frac{F(x+h) - F(x)}{h}.
+\]
+Substitute \( F(x) = \frac{f(x)}{g(x)} \) into the limit definition:
+\[
+F'(x) = \lim_{h \to 0} \frac{\frac{f(x+h)}{g(x+h)} - \frac{f(x)}{g(x)}}{h}.
+\]
+Combine the fractions in the numerator:
+\[
+F'(x) = \lim_{h \to 0} \frac{\frac{f(x+h)g(x) - f(x)g(x+h)}{g(x+h)g(x)}}{h}.
+\]
+Rewrite as:
+\[
+F'(x) = \lim_{h \to 0} \frac{f(x+h)g(x) - f(x)g(x+h)}{h \cdot g(x+h)g(x)}.
+\]
+Separate terms in the numerator:
+\[
+F'(x) = \lim_{h \to 0} \frac{g(x)\left(f(x+h) - f(x)\right) - f(x)\left(g(x+h) - g(x)\right)}{h \cdot g(x+h)g(x)}.
+\]
+Split the limit:
+\[
+F'(x) = \lim_{h \to 0} \frac{g(x)\left(f(x+h) - f(x)\right)}{h \cdot g(x+h)g(x)} - \lim_{h \to 0} \frac{f(x)\left(g(x+h) - g(x)\right)}{h \cdot g(x+h)g(x)}.
+\]
+Take the limit of each part separately. The first term:
+\[
+\lim_{h \to 0} \frac{g(x)\left(f(x+h) - f(x)\right)}{h \cdot g(x+h)g(x)} = \frac{g(x) \cdot f'(x)}{[g(x)]^2}.
+\]
+The second term:
+\[
+\lim_{h \to 0} \frac{f(x)\left(g(x+h) - g(x)\right)}{h \cdot g(x+h)g(x)} = \frac{f(x) \cdot g'(x)}{[g(x)]^2}.
+\]
+Combine the results:
+\[
+F'(x) = \frac{g(x) \cdot f'(x)}{[g(x)]^2} - \frac{f(x) \cdot g'(x)}{[g(x)]^2}.
+\]
+Simplify:
+\[
+F'(x) = \frac{g(x)f'(x) - f(x)g'(x)}{[g(x)]^2}.
+\]
+Thus, we have derived the quotient rule:
+\[
+F'(x) = \frac{g(x)f'(x) - f(x)g'(x)}{[g(x)]^2}.
+\]
+    
+
+    \item (3 points) Consider a function $f(x) = \mathrm{sin(x)}$. Show using the limit definition that $f'(x)= cos(x)$.
+    Given:
+    \[
+    f(x) = \sin(x)
+    \]
+    we want to show that \( f'(x) = \cos(x) \) using the limit definition:
+    \[
+    f'(x) = \lim_{h \to 0} \frac{f(x+h) - f(x)}{h}
+    \]
+    Substitute \( f(x) = \sin(x) \) into the limit definition:
+       \[
+       f'(x) = \lim_{h \to 0} \frac{\sin(x+h) - \sin(x)}{h}
+       \]
+    Use the trigonometric identity \( \sin(x+h) = \sin(x)\cos(h) + \cos(x)\sin(h) \):
+       \[
+       f'(x) = \lim_{h \to 0} \frac{\sin(x)\cos(h) + \cos(x)\sin(h) - \sin(x)}{h}
+       \]
+    Factor out \( \sin(x) \) and \( \cos(x) \):
+       \[
+       f'(x) = \lim_{h \to 0} \frac{\sin(x)(\cos(h) - 1) + \cos(x)\sin(h)}{h}
+       \]
+    Split the limit:
+       \[
+       f'(x) = \sin(x) \lim_{h \to 0} \frac{\cos(h) - 1}{h} + \cos(x) \lim_{h \to 0} \frac{\sin(h)}{h}
+       \]
+    Use the standard limits \( \lim_{h \to 0} \frac{\sin(h)}{h} = 1 \) and \( \lim_{h \to 0} \frac{\cos(h) - 1}{h} = 0 \):
+       \[
+       f'(x) = \sin(x) \cdot 0 + \cos(x) \cdot 1
+       \]
+    Simplify:
+       \[
+       f'(x) = \cos(x)
+       \]
+    Thus, we have shown that:
+    \[
+    f'(x) = \cos(x)
+    \]
+\end{enumerate}
+\item (4 points) Calculate the equation of a tangent line given by a function $f(x) = x^4 + 5x^3+9x^2-3$ and report the result at $x=1$ and $y = 12$. \textbf{Hint:} Calculate slope of function and employ point slope form of a line to get the tangent equation.
+
+\textbf{Solution:}
+    To find the equation of the tangent line to the function \( f(x) = x^4 + 5x^3 + 9x^2 - 3 \) at the point \( (x, y) = (1, 12) \), we need to follow these steps:
+    Calculate \( f'(x) \)
+    Given:
+    \[
+    f(x) = x^4 + 5x^3 + 9x^2 - 3
+    \]
+    we find \( f'(x) \) by differentiating each term with respect to \( x \):
+    \[
+    f'(x) = 4x^3 + 15x^2 + 18x
+    \]
+    Calculate the Slope at \( x = 1 \)
+    To find the slope of the tangent line at \( x = 1 \), substitute \( x = 1 \) into \( f'(x) \):
+    \[
+    f'(1) = 4(1)^3 + 15(1)^2 + 18(1)
+    \]
+    \[
+    = 4 + 15 + 18 = 37
+    \]
+    So, the slope of the tangent line at \( x = 1 \) is \( 37 \).
+    Use the Point-Slope Form to Find the Tangent Line Equation
+    The point-slope form of a line is:
+    \[
+    y - y_1 = m(x - x_1)
+    \]
+    where \( m \) is the slope and \( (x_1, y_1) \) is a point on the line. Here, \( m = 37 \), \( x_1 = 1 \), and \( y_1 = 12 \). Substitute these values into the equation:
+    \[
+    y - 12 = 37(x - 1)
+    \]
+    Simplify to get the equation of the tangent line:
+    \[
+    y = 37x - 37 + 12
+    \]
+    \[
+    y = 37x - 25
+    \]
+    The equation of the tangent line to \( f(x) \) at the point \( (1, 12) \) is:
+    \[
+    y = 37x - 25
+    \]
+    
+
+\item (4 points) Consider a function $f(x) = e^{2x}$ and a function $g(x) = \frac{x^2}{x-1}$. Let $F(x) = f(g(x))$, find an expression for $F'(x)$. \textbf{Hint:} Employ chain rule. Answer does not need to be simplified after FULL application of derivatives (the point is to test your application of derivatives not your algebra). Please enumerate the derivative rules you have employed.
+\textbf{Solution:}
+Given:
+\[
+f(x) = e^{2x}, \quad g(x) = \frac{x^2}{x-1}, \quad F(x) = f(g(x)) = e^{2\cdot \frac{x^2}{x-1}}
+\]
+We want to find \( F'(x) \), the derivative of \( F(x) \) with respect to \( x \).
+Since \( F(x) = f(g(x)) \), we apply the chain rule:
+\[
+F'(x) = f'(g(x)) \cdot g'(x)
+\]
+To find \( f'(g(x)) \), we use the exponential rule:
+\[
+f(g(x)) = e^{2g(x)} \Rightarrow f'(g(x)) = e^{2g(x)} \cdot 2
+\]
+
+Thus,
+\[
+f'(g(x)) = 2e^{2g(x)}
+\]
+Now, we find \( g'(x) \) by applying the quotient rule, since \( g(x) = \frac{x^2}{x-1} \).
+
+The quotient rule states:
+\[
+\frac{d}{dx} \left( \frac{u}{v} \right) = \frac{v \cdot u' - u \cdot v'}{v^2}
+\]
+where \( u = x^2 \) and \( v = x - 1 \).
+
+1. Compute \( u' \) and \( v' \):
+   \[
+   u' = 2x, \quad v' = 1
+   \]
+
+2. Apply the quotient rule:
+   \[
+   g'(x) = \frac{(x-1)(2x) - (x^2)(1)}{(x-1)^2}
+   \]
+   \[
+   = \frac{2x(x - 1) - x^2}{(x-1)^2}
+   \]
+Now that we have \( f'(g(x)) = 2e^{2g(x)} \) and \( g'(x) = \frac{2x(x - 1) - x^2}{(x-1)^2} \), substitute these into the expression for \( F'(x) \):
+\[
+F'(x) = f'(g(x)) \cdot g'(x)
+\]
+\[
+= 2e^{2g(x)} \cdot \frac{2x(x - 1) - x^2}{(x-1)^2}
+\]
+Substitute \( g(x) = \frac{x^2}{x-1} \) back in:
+\[
+F'(x) = 2e^{2\cdot \frac{x^2}{x-1}} \cdot \frac{2x(x - 1) - x^2}{(x-1)^2}
+\]
+The expression for \( F'(x) \) is:
+\[
+F'(x) = 2e^{2\cdot \frac{x^2}{x-1}} \cdot \frac{2x(x - 1) - x^2}{(x-1)^2}
+\]
+
+\item (6 points) Given $F(x)$ in the following problems, find the derivative $F'(x)$. \textbf{Note:} Answer does not need to be simplified after FULL application of derivatives (the point is to test your application of derivatives not your algebra). Please enumerate the derivative rules you have employed per question.
+\begin{enumerate}
+    \item (2 points) $F(x) =\frac{\sqrt{x}+2x}{7x-4x^2}$\\
+    The quotient rule states:
+    \[
+    \frac{d}{dx} \left( \frac{u}{v} \right) = \frac{v \cdot u' - u \cdot v'}{v^2}
+    \]
+where \( u = \sqrt{x} + 2x \) and \( v = 7x - 4x^2 \).
+    Differentiate \( u = \sqrt{x} + 2x \) using the sum rule and power rule:
+   \[
+   u' = \frac{1}{2\sqrt{x}} + 2
+   \]
+   Differentiate \( v = 7x - 4x^2 \) using the power rule:
+   \[
+   v' = 7 - 8x
+   \]
+   Substitute \( u \), \( u' \), \( v \), and \( v' \) back into the quotient rule:
+   \[
+   F'(x) = \frac{(7x - 4x^2) \left( \frac{1}{2\sqrt{x}} + 2 \right) - (\sqrt{x} + 2x)(7 - 8x)}{(7x - 4x^2)^2}
+   \]
+
+    \item (2 points) $F(x) = (1 + \sqrt{x^3})(\frac{1}{x^3} - 2\sqrt[3]{x})$\\
+     The product rule states:
+     \[
+     \frac{d}{dx} \left( u \cdot v \right) = u'v + uv'
+     \]
+     where \( u = 1 + \sqrt{x^3} \) and \( v = \frac{1}{x^3} - 2\sqrt[3]{x} \).
+     Differentiate \( u = 1 + \sqrt{x^3} \) using the sum rule and chain rule:
+     \[
+     u' = \frac{3}{2} x^{\frac{1}{2}}
+     \]
+     Differentiate \( v = \frac{1}{x^3} - 2\sqrt[3]{x} \) using the difference rule, power rule, and fractional power rule:
+     \[
+     v' = -\frac{3}{x^4} - \frac{2}{3} x^{-\frac{2}{3}}
+     \]
+     Substitute \( u \), \( u' \), \( v \), and \( v' \) back into the product rule:
+     \[
+     F'(x) = \left( \frac{3}{2} x^{\frac{1}{2}} \right) \left( \frac{1}{x^3} - 2x^{\frac{1}{3}} \right) + \left( 1 + \sqrt{x^3} \right) \left( -\frac{3}{x^4} - \frac{2}{3} x^{-\frac{2}{3}} \right)
+     \]
+
+    \item (2 points) $F(x) = (2x^2+1)^3(3x^3-2)^2$\\
+    We will use the product rule and the chain rule for derivatives.
+    Let \( u = (2x^2 + 1)^3 \) and \( v = (3x^3 - 2)^2 \).
+    Differentiate \( u \) using the chain rule:
+    \[
+    u' = 3(2x^2 + 1)^2 \cdot 4x = 12x(2x^2 + 1)^2
+    \]
+    Differentiate \( v \) using the chain rule:
+    \[
+    v' = 2(3x^3 - 2) \cdot 9x^2 = 18x^2(3x^3 - 2)
+    \]
+    Substitute \( u \), \( u' \), \( v \), and \( v' \) back into the product rule:
+    \[
+    F'(x) = \left(12x(2x^2 + 1)^2\right)(3x^3 - 2)^2 + (2x^2 + 1)^3 \left(18x^2(3x^3 - 2)\right)
+    \]
+
+\end{enumerate}
+\item (2 points) Calculate the partial derivatives with respect to each variable of the function $F(\cdot)$ in each of the following cases.
+\begin{enumerate}
+    \item (1 point) $F(x,y) = \frac{x^3y^2 - 2x^2 + 5y}{e^x}$\\
+    Partial derivative with respect to \( x \):
+    \[
+    \frac{\partial F}{\partial x} = \frac{\partial}{\partial x} \left( \frac{x^3 y^2 - 2x^2 + 5y}{e^x} \right) = \frac{(3x^2 y^2 - 4x)e^x - (x^3 y^2 - 2x^2 + 5y)e^x}{(e^x)^2}
+    \]
+    Simplifying,
+    \[    \frac{\partial F}{\partial x} = \frac{3x^2 y^2 - 4x - (x^3 y^2 - 2x^2 + 5y)}{e^x}    \]
+    Partial derivative with respect to \( y \):
+    \[
+    \frac{\partial F}{\partial y} = \frac{\partial}{\partial y} \left( \frac{x^3 y^2 - 2x^2 + 5y}{e^x} \right) = \frac{2x^3 y + 5}{e^x}
+    \]
+    
+    \item (1 point) $F(x,y,z) = y^2\mathrm{ln}(x+2y) -  \mathrm{ln}(3z)(x^3 + y^2 -4z)$
+    Partial derivative with respect to \( x \):
+    \[
+    \frac{\partial F}{\partial x} = y^2 \cdot \frac{1}{x + 2y} - \ln(3z) \cdot 3x^2
+    \]
+    
+    Partial derivative with respect to \( y \):
+    \[
+    \frac{\partial F}{\partial y} = 2y \ln(x + 2y) + y^2 \cdot \frac{2}{x + 2y} - \ln(3z) \cdot 2y
+    \]
+    Partial derivative with respect to \( z \):
+    \[
+    \frac{\partial F}{\partial z} = -\frac{1}{z}(x^3 + y^2 - 4z) + \ln(3z) \cdot 4
+    \]
+\end{enumerate}
+
+\item (3 points) The table below depicts rainfall depth (mm) in New York City beginning 7 PM on Sept. $19^{th}$ 2008. \textbf{Hint:} In each of the following questions, employ numerical differentiation techniques.
+\vspace{5ex}
+\begin{table}[!ht]
+    \centering
+    \begin{tabular}{c|c|c|c|c|c|c|c}
+         \midrule 
+         Hours after 7 PM&0&5&10&15&20&25&30\\\hline
+         \vspace{0.5ex}Rainfall Depth (mm)&100&250&300&370&325&400&450\\\bottomrule
+    \end{tabular}
+    \caption{Rainfall Depth in New York City Sept $19^{th}$ 2008, at and after 7 PM.}
+    \label{tab:rainfall_table}
+\end{table}
+\begin{enumerate}
+    \item (1 point) Use central difference to approximate the slope of rainfall depth using numerical differentiation at hour 12.5 and at hour 22.5.
+    
+    The central difference formula for approximating the derivative at a point \( x \) is:
+    \[
+    f'(x) \approx \frac{f(x+h) - f(x-h)}{2h}
+    \]
+    
+    At hour 12.5 (midway between hours 10 and 15, \( h = 2.5 \)):
+      \[
+      f'(12.5) \approx \frac{f(15) - f(10)}{2 \cdot 2.5} = \frac{370 - 300}{5} = \frac{70}{5} = 14 \ \text{mm/hour}
+      \]
+    
+    At hour 22.5 (midway between hours 20 and 25, \( h = 2.5 \)):
+      \[
+      f'(22.5) \approx \frac{f(25) - f(20)}{2 \cdot 2.5} = \frac{400 - 325}{5} = \frac{75}{5} = 15 \ \text{mm/hour}
+      \]
+      
+    \item (1 point) Calculate the slope of rainfall depth at hour 15 using forward numerical differentiation.
+    The forward difference formula for approximating the derivative at a point \( x \) with step size \( h \) is:
+    \[
+    f'(x) \approx \frac{f(x+h) - f(x)}{h}
+    \]
+    
+    For hour 15 with \( h = 5 \):
+    \[
+    f'(15) \approx \frac{f(20) - f(15)}{5} = \frac{325 - 370}{5} = \frac{-45}{5} = -9 \ \text{mm/hour}
+    \]
+    
+    \item (1 point) Calculate the slope of rainfall depth at hour 15 using backward numerical differentiation.
+    The backward difference formula for approximating the derivative at a point \( x \) with step size \( h \) is:
+    \[
+    f'(x) \approx \frac{f(x) - f(x-h)}{h}
+    \]
+    
+    For hour 15 with \( h = 5 \):
+    \[
+    f'(15) \approx \frac{f(15) - f(10)}{5} = \frac{370 - 300}{5} = \frac{70}{5} = 14 \ \text{mm/hour}
+    \]
+    \end{enumerate}
+\end{enumerate}
+
+\end{document}
